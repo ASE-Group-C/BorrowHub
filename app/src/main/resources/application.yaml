@@ -17,3 +17,4 @@ springdoc:
       version: ${project.version}
     servers:
       - url: ${server.servlet.context-path}
+  default-produces-media-type: application/json
