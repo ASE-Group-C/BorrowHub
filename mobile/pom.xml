@@ -14,8 +14,59 @@
     <packaging>pom</packaging>
     <name>BorrowHub Mobile App</name>
 
+    <properties>
+        <openapi.output>${project.basedir}/../app/target/openapi-generation-angular</openapi.output>
+        <angular.generated>${project.basedir}/src/generated</angular.generated>
+    </properties>
+
+    <dependencies>
+        <!-- Build order only: app generates the Angular API client this module copies in. -->
+        <dependency>
+            <groupId>at.borrowhub</groupId>
+            <artifactId>app</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+    </dependencies>
+
     <build>
         <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-resources-plugin</artifactId>
+                <executions>
+                    <execution>
+                        <id>copy-angular-services</id>
+                        <phase>process-sources</phase>
+                        <goals>
+                            <goal>copy-resources</goal>
+                        </goals>
+                        <configuration>
+                            <outputDirectory>${angular.generated}</outputDirectory>
+                            <resources>
+                                <resource>
+                                    <directory>${openapi.output}</directory>
+                                    <includes>
+                                        <include>**/*.ts</include>
+                                    </includes>
+                                </resource>
+                            </resources>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-clean-plugin</artifactId>
+                <configuration>
+                    <filesets>
+                        <fileset>
+                            <directory>${angular.generated}</directory>
+                        </fileset>
+                    </filesets>
+                </configuration>
+            </plugin>
+
             <plugin>
                 <groupId>com.github.eirslett</groupId>
                 <artifactId>frontend-maven-plugin</artifactId>
