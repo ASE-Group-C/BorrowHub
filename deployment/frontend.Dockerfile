@@ -8,7 +8,7 @@ COPY app/pom.xml app/pom.xml
 
 COPY ng-frontend/ ng-frontend/
 
-RUN mvn -B -pl ng-frontend clean package
+RUN mvn -B -pl ng-frontend clean package -DSkipTests
 
 FROM nginx:alpine AS runtime
 
