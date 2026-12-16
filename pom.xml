@@ -14,6 +14,7 @@
         <module>domain</module>
         <module>app</module>
         <module>ng-frontend</module>
+        <module>mobile</module>
         <module>deploy</module>
     </modules>
 
