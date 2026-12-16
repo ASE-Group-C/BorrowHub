@@ -21,6 +21,19 @@ services:
     ports:
       - "8080:8080"
 
+  nginx:
+    image: nginx:latest
+    restart: unless-stopped
+    networks:
+      - application
+    ports:
+      - "8000:80"
+    volumes:
+      - ./deployment/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      - app
+      - frontend
+
 
 networks:
   application:
