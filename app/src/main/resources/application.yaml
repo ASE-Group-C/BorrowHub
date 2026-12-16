@@ -9,3 +9,11 @@ spring:
   threads:
     virtual:
       enabled: true
+
+springdoc:
+  open-api:
+    info:
+      title: BorrowHub API
+      version: ${project.version}
+    servers:
+      - url: ${server.servlet.context-path}
