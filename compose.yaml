@@ -10,6 +10,16 @@ services:
       - application
     ports:
       - "9080:80"
+  
+  app:
+    build:
+      context: .
+      dockerfile: deployment/app.Dockerfile
+    restart: unless-stopped
+    networks:
+      - application
+    ports:
+      - "8080:8080"
 
 
 networks:
