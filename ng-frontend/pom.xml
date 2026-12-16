@@ -60,7 +60,6 @@
                         </configuration>
                     </execution>
                     <execution>
-                        <!-- lets the app module serve the frontend when started on its own, e.g. from the IDE -->
                         <id>copy-frontend</id>
                         <phase>prepare-package</phase>
                         <goals>

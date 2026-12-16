@@ -34,7 +34,7 @@
         <maven-resources-plugin.version>3.5.0</maven-resources-plugin.version>
         <maven-clean-plugin.version>3.5.0</maven-clean-plugin.version>
         <springdoc.version>3.3.0</springdoc.version>
-        <springdoc-openapi-maven-plugin.version>1.6.0</springdoc-openapi-maven-plugin.version>
+        <springdoc-openapi-maven-plugin.version>1.6</springdoc-openapi-maven-plugin.version>
         <openapi.server.port>18080</openapi.server.port>
 
         <node.version>v26.15.0</node.version>
