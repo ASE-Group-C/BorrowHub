@@ -1,0 +1,11 @@
+server:
+  port: 8080
+  servlet:
+    context-path: /borrower-hub
+
+spring:
+  application:
+    name: borrower-hub
+  threads:
+    virtual:
+      enabled: true
