@@ -1,0 +1,17 @@
+name: borrowhub
+
+services:
+  frontend:
+    build:
+      context: .
+      dockerfile: deployment/frontend.Dockerfile
+    restart: unless-stopped
+    networks:
+      - application
+    ports:
+      - "9080:80"
+
+
+networks:
+  application:
+    driver: bridge
