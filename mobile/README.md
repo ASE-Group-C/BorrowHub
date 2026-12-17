@@ -40,6 +40,7 @@ Rerun `android:sync` after every change to the web code, or after installing a C
 | Path | Contents |
 |---|---|
 | `src/` | Angular + Ionic app |
+| `src/generated/` | API client generated from the backend's OpenAPI spec. Copied in by Maven, not committed; run `mvn install` once to create it. |
 | `capacitor.config.ts` | Capacitor config (app ID `at.borrowhub.mobile`, `webDir`) |
 | `android/` | Native Android project (Gradle). Committed to git; copied web assets and build output are ignored. |
 | `pom.xml` | Maven module: installs Node/pnpm and builds the web app as part of `mvn install`. It does not build the APK. |
@@ -48,4 +49,5 @@ Rerun `android:sync` after every change to the web code, or after installing a C
 
 ```bash
 pnpm test              # Vitest unit tests
+pnpm run lint          # ESLint (also runs in `mvn verify`)
 ```
