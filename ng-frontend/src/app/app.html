@@ -1,3 +1,6 @@
 <h1>BorrowHub</h1>
 <p>Hello from {{ title() }}</p>
 <p> Connection status to backend: {{ connectionStatus() }}</p>
+
+<h3>Build Version: {{ systemVersion()?.version }}</h3>
+<h3>Build Time: {{ systemVersion()?.buildTime }}</h3>

@@ -1,4 +1,6 @@
-import { Component, signal } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
+import { SystemVersionControllerService } from '../generated';
+import { toSignal } from '@angular/core/rxjs-interop';
 
 @Component({
   imports: [],
@@ -8,6 +10,9 @@ import { Component, signal } from '@angular/core';
 })
 export class App {
   protected readonly title = signal('ng-frontend');
+
+  private readonly systemVersionControllerService = inject(SystemVersionControllerService);
+  protected readonly systemVersion = toSignal(this.systemVersionControllerService.getSystemVersion());
 
   protected readonly connectionStatus = signal('Checking...');
 
