@@ -15,7 +15,7 @@ See the [Capacitor environment setup](https://capacitorjs.com/docs/getting-start
 
 ```bash
 pnpm install
-pnpm start             # dev server at http://localhost:4200, with hot reload
+pnpm start             # dev server at http://localhost:8100, with hot reload
 ```
 
 Most UI work can be done in the browser. Use the device toolbar in your browser's dev tools to get a phone-sized viewport.
