@@ -1,7 +1,5 @@
 package at.borrowhub.app.api;
 
-import java.util.Map;
-
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -9,7 +7,10 @@ import org.springframework.web.bind.annotation.RestController;
 public class HealthController {
 
     @GetMapping("/api/health")
-    public Map<String, String> health() {
-        return Map.of("status", "OK");
+    public Health getHealth() {
+        return new Health("OK");
+    }
+
+    public record Health(String status) {
     }
 }

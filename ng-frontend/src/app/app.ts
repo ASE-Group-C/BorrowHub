@@ -1,6 +1,7 @@
 import { Component, inject, signal } from '@angular/core';
-import { SystemVersionControllerService } from '../generated';
+import { HealthControllerService, SystemVersionControllerService } from '../generated';
 import { toSignal } from '@angular/core/rxjs-interop';
+import { catchError, map, of } from 'rxjs';
 
 @Component({
   imports: [],
@@ -14,23 +15,12 @@ export class App {
   private readonly systemVersionControllerService = inject(SystemVersionControllerService);
   protected readonly systemVersion = toSignal(this.systemVersionControllerService.getSystemVersion());
 
-  protected readonly connectionStatus = signal('Checking...');
-
-  constructor() {
-    void this.getConnectionStatus();
-  }
-
-  async getConnectionStatus(): Promise<void> {
-    try {
-      const response = await fetch('/borrower-hub/api/health');
-      if (!response.ok) {
-        throw new Error('Backend health check failed');
-      }
-
-      const health: { status?: string } = await response.json();
-      this.connectionStatus.set(health.status ?? 'ERROR');
-    } catch {
-      this.connectionStatus.set('ERROR');
-    }
-  }
+  private readonly healthControllerService = inject(HealthControllerService);
+  protected readonly connectionStatus = toSignal(
+    this.healthControllerService.getHealth().pipe(
+      map((health) => health.status ?? 'ERROR'),
+      catchError(() => of('ERROR')),
+    ),
+    { initialValue: 'Checking...' },
+  );
 }
