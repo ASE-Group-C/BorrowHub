@@ -3,5 +3,6 @@
 **/target
 **/node_modules
 ng-frontend/node
+mobile/node
 ng-frontend/.angular
 ng-frontend/src/generated
