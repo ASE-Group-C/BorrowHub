@@ -17,6 +17,12 @@
     <properties>
         <openapi.output>${project.basedir}/../app/target/openapi-generation-angular</openapi.output>
         <angular.generated>${project.basedir}/src/generated</angular.generated>
+        <sonar.sourceEncoding>UTF-8</sonar.sourceEncoding>
+        <sonar.sources>src</sonar.sources>
+        <sonar.tests>src</sonar.tests>
+        <sonar.test.inclusions>**/*.spec.ts</sonar.test.inclusions>
+        <sonar.exclusions>**/generated/**,**/*.spec.ts</sonar.exclusions>
+        <sonar.javascript.lcov.reportPaths>coverage/mobile/lcov.info</sonar.javascript.lcov.reportPaths>
     </properties>
 
     <dependencies>
@@ -116,7 +122,7 @@
                       </goals>
                       <phase>test</phase>
                       <configuration>
-                        <arguments>run test</arguments>
+                        <arguments>run test --coverage --coverage-reporters=lcov</arguments>
                       </configuration>
                     </execution>
                 </executions>
