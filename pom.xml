@@ -41,6 +41,10 @@
 
         <node.version>v26.15.0</node.version>
         <pnpm.version>11.28.6</pnpm.version>
+
+        <sonar.organization>(TODO Sonar Organization)</sonar.organization>
+        <sonar.projectKey>(TODO Sonar Project Key)</sonar.projectKey>
+        <sonar.host.url>https://sonarcloud.io</sonar.host.url>
     </properties>
 
     <dependencyManagement>
