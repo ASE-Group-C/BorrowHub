@@ -1,6 +1,7 @@
 import { Component, inject, signal } from '@angular/core';
-import { SystemVersionControllerService } from '../generated';
+import { HealthControllerService, SystemVersionControllerService } from '../generated';
 import { toSignal } from '@angular/core/rxjs-interop';
+import { catchError, map, of } from 'rxjs';
 
 @Component({
   imports: [],
@@ -13,4 +14,13 @@ export class App {
 
   private readonly systemVersionControllerService = inject(SystemVersionControllerService);
   protected readonly systemVersion = toSignal(this.systemVersionControllerService.getSystemVersion());
+
+  private readonly healthControllerService = inject(HealthControllerService);
+  protected readonly connectionStatus = toSignal(
+    this.healthControllerService.getHealth().pipe(
+      map((health) => health.status ?? 'ERROR'),
+      catchError(() => of('ERROR')),
+    ),
+    { initialValue: 'Checking...' },
+  );
 }

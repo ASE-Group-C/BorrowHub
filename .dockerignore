@@ -1,0 +1,7 @@
+.git
+.idea
+**/target
+**/node_modules
+ng-frontend/node
+ng-frontend/.angular
+ng-frontend/src/generated
