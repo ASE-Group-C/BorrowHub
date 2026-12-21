@@ -1,26 +1,9 @@
-import { Component, inject, signal } from '@angular/core';
-import { HealthControllerService, SystemVersionControllerService } from '../generated';
-import { toSignal } from '@angular/core/rxjs-interop';
-import { catchError, map, of } from 'rxjs';
+import { Component } from '@angular/core';
+import { RouterOutlet } from '@angular/router';
 
 @Component({
-  imports: [],
+  imports: [RouterOutlet],
   selector: 'app-root',
-  styleUrl: './app.scss',
-  templateUrl: './app.html',
+  template: '<router-outlet />',
 })
-export class App {
-  protected readonly title = signal('ng-frontend');
-
-  private readonly systemVersionControllerService = inject(SystemVersionControllerService);
-  protected readonly systemVersion = toSignal(this.systemVersionControllerService.getSystemVersion());
-
-  private readonly healthControllerService = inject(HealthControllerService);
-  protected readonly connectionStatus = toSignal(
-    this.healthControllerService.getHealth().pipe(
-      map((health) => health.status ?? 'ERROR'),
-      catchError(() => of('ERROR')),
-    ),
-    { initialValue: 'Checking...' },
-  );
-}
+export class App {}
