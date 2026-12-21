@@ -12,7 +12,7 @@ packages them into one executable JAR.
 
 ```mermaid
 flowchart TB
-    Browser[Browser] --> |localhost:8000/borrower-hub/| App[Spring Boot :8080]
+    Browser[Browser] --> |localhost:8000/borrow-hub/| App[Spring Boot :8080]
 ```
 
 To run it with Docker:
