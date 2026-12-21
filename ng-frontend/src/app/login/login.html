@@ -1,0 +1,37 @@
+<mat-card>
+  <mat-card-header>
+    <h1 mat-card-title>BorrowHub - Login</h1>
+  </mat-card-header>
+
+  <mat-card-content>
+    <form [formRoot]="loginForm">
+      <mat-form-field appearance="outline">
+        <mat-label>Email</mat-label>
+        <input matInput type="email" autocomplete="username" [formField]="loginForm.email" />
+        @if (loginForm.email().errors()[0]; as error) {
+          <mat-error>{{ error.message }}</mat-error>
+        }
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Password</mat-label>
+        <input
+          matInput
+          type="password"
+          autocomplete="current-password"
+          [formField]="loginForm.password"
+        />
+        @if (loginForm.password().errors()[0]; as error) {
+          <mat-error>{{ error.message }}</mat-error>
+        }
+      </mat-form-field>
+
+      <button matButton="filled" type="submit">Sign in</button>
+    </form>
+  </mat-card-content>
+
+  <mat-card-actions>
+    <button matButton type="button">Forgot Password</button>
+    <button matButton type="button">Create Account</button>
+  </mat-card-actions>
+</mat-card>
