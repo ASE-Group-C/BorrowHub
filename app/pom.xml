@@ -147,7 +147,7 @@
                 <groupId>org.springdoc</groupId>
                 <artifactId>springdoc-openapi-maven-plugin</artifactId>
                 <configuration>
-                    <apiDocsUrl>http://localhost:${openapi.server.port}/borrower-hub/v3/api-docs</apiDocsUrl>
+                    <apiDocsUrl>http://localhost:${openapi.server.port}/borrow-hub/v3/api-docs</apiDocsUrl>
                     <failOnError>true</failOnError>
                 </configuration>
                 <executions>

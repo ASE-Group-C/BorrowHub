@@ -34,8 +34,8 @@ describe('App', () => {
     };
     const fixture = TestBed.createComponent(App);
 
-    const testReq = httpTestingController.expectOne('/borrower-hub/api/system/version')
-    const healthReq = httpTestingController.expectOne('/borrower-hub/api/health')
+    const testReq = httpTestingController.expectOne('/borrow-hub/api/system/version')
+    const healthReq = httpTestingController.expectOne('/borrow-hub/api/health')
 
     testReq.flush(testData);
     healthReq.flush(healthData);

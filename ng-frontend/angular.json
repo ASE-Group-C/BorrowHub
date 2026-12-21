@@ -34,7 +34,7 @@
           },
           "configurations": {
             "production": {
-              "baseHref": "/borrower-hub/",
+              "baseHref": "/borrow-hub/",
               "budgets": [
                 {
                   "type": "initial",
