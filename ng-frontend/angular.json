@@ -29,6 +29,8 @@
               }
             ],
             "styles": [
+              "@fontsource-variable/google-sans/index.css",
+              "src/theme.scss",
               "src/styles.css"
             ]
           },
