@@ -29,15 +29,22 @@ describe('App', () => {
       version: "0.0.1-SNAPSHOT",
       buildTime: '1980-02-01T00:00:00Z'
     };
+    const healthData = {
+      status: 'OK'
+    };
     const fixture = TestBed.createComponent(App);
 
-    const req = httpTestingController.expectOne('/borrower-hub/api/system/version')
-    req.flush(testData)
+    const testReq = httpTestingController.expectOne('/borrower-hub/api/system/version')
+    const healthReq = httpTestingController.expectOne('/borrower-hub/api/health')
+
+    testReq.flush(testData);
+    healthReq.flush(healthData);
 
     await fixture.whenStable();
     const compiled = fixture.nativeElement as HTMLElement;
 
     expect(compiled.querySelector('h1')?.textContent).toContain('BorrowHub');
+    expect(compiled.textContent).toContain('Connection status to backend: OK');
     expect(compiled.querySelector('h3:nth-of-type(1)')?.textContent).toContain('Build Version: '+testData.version)
     expect(compiled.querySelector('h3:nth-of-type(2)')?.textContent).toContain('Build Time: '+testData.buildTime)
     httpTestingController.verify();
