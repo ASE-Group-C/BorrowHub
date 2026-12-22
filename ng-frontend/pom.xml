@@ -132,6 +132,16 @@
                       </configuration>
                     </execution>
                     <execution>
+                      <id>check angular formatting</id>
+                      <goals>
+                        <goal>pnpm</goal>
+                      </goals>
+                      <phase>verify</phase>
+                      <configuration>
+                        <arguments>run format:check</arguments>
+                      </configuration>
+                    </execution>
+                    <execution>
                       <id>pnpm-test</id>
                       <goals>
                         <goal>pnpm</goal>

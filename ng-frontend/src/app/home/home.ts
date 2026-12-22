@@ -13,7 +13,9 @@ export class Home {
   protected readonly title = signal('ng-frontend');
 
   private readonly systemVersionControllerService = inject(SystemVersionControllerService);
-  protected readonly systemVersion = toSignal(this.systemVersionControllerService.getSystemVersion());
+  protected readonly systemVersion = toSignal(
+    this.systemVersionControllerService.getSystemVersion(),
+  );
 
   private readonly healthControllerService = inject(HealthControllerService);
   protected readonly connectionStatus = toSignal(
