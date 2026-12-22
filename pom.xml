@@ -37,9 +37,14 @@
         <springdoc.version>3.3.0</springdoc.version>
         <springdoc-openapi-maven-plugin.version>1.6</springdoc-openapi-maven-plugin.version>
         <openapi.server.port>18080</openapi.server.port>
+        <sonar-maven-plugin.version>5.9.0.7382</sonar-maven-plugin.version>
 
         <node.version>v26.15.0</node.version>
         <pnpm.version>11.28.6</pnpm.version>
+
+        <sonar.organization>ase-group-c</sonar.organization>
+        <sonar.projectKey>ASE-Group-C_BorrowHub</sonar.projectKey>
+        <sonar.host.url>https://sonarcloud.io</sonar.host.url>
     </properties>
 
     <dependencyManagement>
@@ -122,6 +127,11 @@
                     <artifactId>maven-clean-plugin</artifactId>
                     <version>${maven-clean-plugin.version}</version>
                 </plugin>
+                <plugin>
+                    <groupId>org.sonarsource.scanner.maven</groupId>
+                    <artifactId>sonar-maven-plugin</artifactId>
+                    <version>${sonar-maven-plugin.version}</version>
+                </plugin>
             </plugins>
         </pluginManagement>
 
@@ -165,6 +175,27 @@
                         <configuration>
                             <failOnWarning>true</failOnWarning>
                         </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+            <plugin>
+                <groupId>org.jacoco</groupId>
+                <artifactId>jacoco-maven-plugin</artifactId>
+                <version>0.8.16</version>
+                <configuration>
+                </configuration>
+                <executions>
+                    <execution>
+                        <goals>
+                            <goal>prepare-agent</goal>
+                        </goals>
+                    </execution>
+                    <execution>
+                        <id>report</id>
+                        <phase>verify</phase>
+                        <goals>
+                            <goal>report</goal>
+                        </goals>
                     </execution>
                 </executions>
             </plugin>
