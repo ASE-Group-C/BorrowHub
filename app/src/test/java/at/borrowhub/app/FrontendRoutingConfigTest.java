@@ -7,6 +7,7 @@ import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.test.web.servlet.assertj.MockMvcTester;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 
 @SpringBootTest(properties = "spring.web.resources.static-locations=classpath:/frontend-fixture/")
 @AutoConfigureMockMvc
@@ -37,7 +38,7 @@ class FrontendRoutingConfigTest {
         assertThat(mockMvc.get().uri("/api/health"))
             .hasStatusOk()
             .bodyText().doesNotContain("<app-root>");
-        assertThat(mockMvc.get().uri("/api/unknown"))
+        assertThat(mockMvc.get().uri("/api/unknown").with(user("alice")))
             .hasStatus(404);
     }
 }

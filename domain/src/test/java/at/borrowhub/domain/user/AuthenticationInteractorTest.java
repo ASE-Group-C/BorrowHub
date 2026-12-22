@@ -1,0 +1,66 @@
+package at.borrowhub.domain.user;
+
+import org.junit.jupiter.api.Test;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+class AuthenticationInteractorTest {
+
+    private final InMemoryUserRepository userRepository = new InMemoryUserRepository();
+    private final AuthenticationInteractor interactor = new AuthenticationInteractor(userRepository);
+
+    @Test
+    void registersBorrowerWithLowerCaseUsernameAndEmail() {
+        User user = interactor.register("Alice", "Alice@Example.com", "hash");
+
+        assertThat(user.username()).isEqualTo("alice");
+        assertThat(user.email()).isEqualTo("alice@example.com");
+        assertThat(user.passwordHash()).isEqualTo("hash");
+        assertThat(user.role()).isEqualTo(Role.BORROWER);
+        assertThat(userRepository.users).containsExactly(user);
+    }
+
+    @Test
+    void rejectsTakenUsernameIgnoringCase() {
+        interactor.register("alice", "alice@example.com", "hash");
+
+        assertThatThrownBy(() -> interactor.register("ALICE", "other@example.com", "hash"))
+            .isInstanceOf(UserAlreadyExistsException.class)
+            .hasMessage("Username is already taken");
+        assertThat(userRepository.users).hasSize(1);
+    }
+
+    @Test
+    void rejectsTakenEmailIgnoringCase() {
+        interactor.register("alice", "alice@example.com", "hash");
+
+        assertThatThrownBy(() -> interactor.register("other", "ALICE@example.com", "hash"))
+            .isInstanceOf(UserAlreadyExistsException.class)
+            .hasMessage("Email is already registered");
+        assertThat(userRepository.users).hasSize(1);
+    }
+
+    private static final class InMemoryUserRepository implements UserRepository {
+
+        private final List<User> users = new ArrayList<>();
+
+        @Override
+        public boolean existsByUsername(final String username) {
+            return users.stream().anyMatch(user -> user.username().equals(username));
+        }
+
+        @Override
+        public boolean existsByEmail(final String email) {
+            return users.stream().anyMatch(user -> user.email().equals(email));
+        }
+
+        @Override
+        public void add(final User user) {
+            users.add(user);
+        }
+    }
+}
