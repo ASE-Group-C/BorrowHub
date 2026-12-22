@@ -20,4 +20,14 @@ describe('App', () => {
     const compiled = fixture.nativeElement as HTMLElement;
     expect(compiled.querySelector('h1')?.textContent).toContain('BorrowHub - Login');
   });
+
+  it('should show the register page on /register', async () => {
+    const fixture = TestBed.createComponent(App);
+
+    await TestBed.inject(Router).navigateByUrl('/register');
+    await fixture.whenStable();
+
+    const compiled = fixture.nativeElement as HTMLElement;
+    expect(compiled.querySelector('h1')?.textContent).toContain('BorrowHub - Register');
+  });
 });

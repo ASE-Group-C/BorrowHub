@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { Login } from './login';
 
 describe('Login', () => {
@@ -8,6 +9,7 @@ describe('Login', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [Login],
+      providers: [provideRouter([])],
     }).compileComponents();
 
     fixture = TestBed.createComponent(Login);
@@ -19,14 +21,19 @@ describe('Login', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should offer forgot password and create account without submitting the form', () => {
+  it('should offer forgot password without submitting the form', () => {
     const element = fixture.nativeElement as HTMLElement;
-    const buttons = Array.from(element.querySelectorAll('mat-card-actions button'));
+    const button = element.querySelector('mat-card-actions button');
 
-    expect(buttons.map((button) => button.textContent?.trim())).toEqual([
-      'Forgot Password',
-      'Create Account',
-    ]);
-    expect(buttons.every((button) => button.getAttribute('type') === 'button')).toBe(true);
+    expect(button?.textContent?.trim()).toBe('Forgot Password');
+    expect(button?.getAttribute('type')).toBe('button');
+  });
+
+  it('should link to the register page', () => {
+    const element = fixture.nativeElement as HTMLElement;
+    const link = element.querySelector('mat-card-actions a');
+
+    expect(link?.textContent?.trim()).toBe('Create Account');
+    expect(link?.getAttribute('href')).toBe('/register');
   });
 });
