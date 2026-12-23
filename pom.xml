@@ -12,6 +12,7 @@
 
     <modules>
         <module>domain</module>
+        <module>acceptance</module>
         <module>app</module>
         <module>ng-frontend</module>
         <module>mobile</module>
