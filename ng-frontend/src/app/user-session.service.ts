@@ -18,7 +18,6 @@ export class UserSessionService {
   }
 
   async restore(): Promise<void> {
-    console.log("restore");
     try {
       this.user.set(await firstValueFrom(this.authControllerService.currentUser()));
     } catch {
