@@ -14,6 +14,7 @@ import org.springframework.test.web.servlet.assertj.MvcTestResult;
 import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -101,6 +102,12 @@ class AuthControllerTest {
         assertThat(mockMvc.get().uri("/api/test")).hasStatus(401);
     }
 
+    @Test
+    void rejectsRequestWithoutCsrfToken() {
+        assertThat(mockMvc.post().uri("/api/auth/register")
+            .contentType(MediaType.APPLICATION_JSON).content("{}")).hasStatus(403);
+    }
+
     private MvcTestResult register(final String username, final String email, final String password) {
         return post("""
             {"username": "%s", "email": "%s", "password": "%s"}
@@ -108,7 +115,7 @@ class AuthControllerTest {
     }
 
     private MvcTestResult post(final String body) {
-        return mockMvc.post().uri("/api/auth/register")
+        return mockMvc.post().uri("/api/auth/register").with(csrf())
             .contentType(MediaType.APPLICATION_JSON).content(body).exchange();
     }
 
