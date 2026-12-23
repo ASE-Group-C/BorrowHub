@@ -85,7 +85,7 @@ describe('Register', () => {
     expect(component['registerForm']().valid()).toBe(false);
   });
 
-  it('should register the account and open the login page', async () => {
+  it('should register the account and open the home page', async () => {
     const navigateByUrl = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
 
     const request = await submitValidForm();
@@ -98,7 +98,7 @@ describe('Register', () => {
     request.flush({}, { status: 201, statusText: 'Created' });
     await fixture.whenStable();
 
-    expect(navigateByUrl).toHaveBeenCalledWith('/login');
+    expect(navigateByUrl).toHaveBeenCalledWith('/');
   });
 
   it('should not send a request when the form is invalid', async () => {

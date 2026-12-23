@@ -13,8 +13,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatInputModule } from '@angular/material/input';
 import { Router, RouterLink } from '@angular/router';
-import { firstValueFrom } from 'rxjs';
-import { AuthControllerService } from '../../generated';
+import { UserSessionService } from '../user-session.service';
 
 @Component({
   imports: [FormField, FormRoot, MatButtonModule, MatCardModule, MatInputModule, RouterLink],
@@ -30,7 +29,7 @@ export class Register {
     confirmPassword: '',
   });
 
-  private readonly authControllerService = inject(AuthControllerService);
+  private readonly userSessionService = inject(UserSessionService);
   private readonly router = inject(Router);
 
   protected readonly registerForm = form(
@@ -53,11 +52,11 @@ export class Register {
   private async register(): Promise<TreeValidationResult> {
     const { username, email, password } = this.account();
     try {
-      await firstValueFrom(this.authControllerService.register({ username, email, password }));
+      await this.userSessionService.register({ username, email, password });
     } catch (error) {
       return this.toSubmissionErrors(error as HttpErrorResponse);
     }
-    await this.router.navigateByUrl('/login');
+    await this.router.navigateByUrl('/');
     return undefined;
   }
 
