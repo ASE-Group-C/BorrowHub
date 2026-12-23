@@ -1,5 +1,6 @@
 package at.borrowhub.app.api;
 
+import at.borrowhub.domain.user.InvalidCredentialsException;
 import at.borrowhub.domain.user.UserAlreadyExistsException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
@@ -27,6 +28,12 @@ public class ApiExceptionHandler {
     ResponseEntity<ProblemDetail> handleUserAlreadyExists(final UserAlreadyExistsException exception) {
         return fieldErrors(HttpStatus.CONFLICT, exception.getMessage(),
             Map.of(exception.getField(), exception.getMessage()));
+    }
+
+    @ExceptionHandler
+    ResponseEntity<ProblemDetail> handleInvalidCredentials(final InvalidCredentialsException exception) {
+        return ResponseEntity.of(
+            ProblemDetail.forStatusAndDetail(HttpStatus.UNAUTHORIZED, exception.getMessage())).build();
     }
 
     private static ResponseEntity<ProblemDetail> fieldErrors(final HttpStatus status, final String detail,
