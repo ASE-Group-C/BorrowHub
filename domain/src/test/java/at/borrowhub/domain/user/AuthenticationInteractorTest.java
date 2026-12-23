@@ -4,6 +4,8 @@ import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -56,6 +58,16 @@ class AuthenticationInteractorTest {
         @Override
         public boolean existsByEmail(final String email) {
             return users.stream().anyMatch(user -> user.email().equals(email));
+        }
+
+        @Override
+        public Optional<User> findById(final UUID id) {
+            return users.stream().filter(user -> user.id().equals(id)).findFirst();
+        }
+
+        @Override
+        public Optional<User> findByUsername(final String username) {
+            return users.stream().filter(user -> user.username().equals(username)).findFirst();
         }
 
         @Override

@@ -6,6 +6,9 @@ import at.borrowhub.domain.user.UserRepository;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Repository;
 
+import java.util.Optional;
+import java.util.UUID;
+
 @Repository
 class DatabaseUserRepository implements UserRepository {
 
@@ -23,6 +26,16 @@ class DatabaseUserRepository implements UserRepository {
     @Override
     public boolean existsByEmail(final String email) {
         return jpaRepository.existsByEmail(email);
+    }
+
+    @Override
+    public Optional<User> findById(final UUID id) {
+        return jpaRepository.findById(id).map(UserEntity::toUser);
+    }
+
+    @Override
+    public Optional<User> findByUsername(final String username) {
+        return jpaRepository.findByUsername(username).map(UserEntity::toUser);
     }
 
     @Override

@@ -43,4 +43,8 @@ class UserEntity {
         entity.role = user.role();
         return entity;
     }
+
+    User toUser() {
+        return new User(id, username, email, passwordHash, role);
+    }
 }
