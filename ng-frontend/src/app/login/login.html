@@ -26,6 +26,10 @@
         }
       </mat-form-field>
 
+      @if (loginForm().errors()[0]; as error) {
+        <mat-error role="alert">{{ error.message }}</mat-error>
+      }
+
       <button matButton="filled" type="submit">Sign in</button>
     </form>
   </mat-card-content>

@@ -1,5 +1,6 @@
 package at.borrowhub.app;
 
+import at.borrowhub.app.api.ApiPaths;
 import org.springframework.boot.info.BuildProperties;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -11,8 +12,7 @@ import java.time.Instant;
 @RequestMapping(SystemVersionController.BASE_PATH)
 public class SystemVersionController {
 
-    public static final String API_PATH = "/api";
-    public static final String BASE_PATH = API_PATH + "/system";
+    public static final String BASE_PATH = ApiPaths.API_PATH + "/system";
     public static final String VERSION_PATH = "/version";
 
     private final BuildProperties buildProperties;

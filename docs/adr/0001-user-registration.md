@@ -22,5 +22,4 @@ domain, app and frontend.
 - Business logic can be tested without Spring or a database.
 - Users are mapped between the domain `User` and the JPA `UserEntity`.
 - All data is lost on restart until PostgreSQL is set up.
-- All API endpoints except registration, health and version return 401 until login is implemented.
 - Staff and manager accounts cannot be created yet.

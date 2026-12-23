@@ -6,6 +6,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
+import org.springframework.mock.web.MockHttpSession;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.web.servlet.assertj.MockMvcTester;
@@ -14,6 +15,7 @@ import org.springframework.test.web.servlet.assertj.MvcTestResult;
 import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -98,7 +100,78 @@ class AuthControllerTest {
 
     @Test
     void requiresAuthenticationForOtherApiPaths() {
-        assertThat(mockMvc.get().uri("/api/test")).hasStatus(401);
+        assertThat(mockMvc.get().uri(ApiPaths.API_PATH + "/unknown")).hasStatus(401);
+    }
+
+    @Test
+    void logsInAfterRegistration() {
+        MvcTestResult registration = register("alice", "alice@example.com", PASSWORD);
+
+        assertThat(currentUser(sessionOf(registration)))
+            .hasStatus(200).bodyJson().extractingPath("$.username").isEqualTo("alice");
+    }
+
+    @Test
+    void logsInWithCorrectPassword() {
+        register("alice", "alice@example.com", PASSWORD);
+
+        MvcTestResult login = logIn("alice", PASSWORD);
+
+        assertThat(login).hasStatus(200).bodyJson().extractingPath("$.username").isEqualTo("alice");
+        assertThat(currentUser(sessionOf(login)))
+            .hasStatus(200).bodyJson().extractingPath("$.username").isEqualTo("alice");
+    }
+
+    @Test
+    void changesSessionIdOnLogin() {
+        register("alice", "alice@example.com", PASSWORD);
+        MockHttpSession session = new MockHttpSession();
+        String idBeforeLogin = session.getId();
+
+        logIn("alice", PASSWORD, session);
+
+        assertThat(session.getId()).isNotEqualTo(idBeforeLogin);
+    }
+
+    @Test
+    void rejectsWrongPasswordAndUnknownUsernameAlike() {
+        register("alice", "alice@example.com", PASSWORD);
+
+        assertThat(logIn("alice", "wrong-password"))
+            .hasStatus(401)
+            .bodyJson().extractingPath("$.detail").isEqualTo("Username or password is incorrect");
+        assertThat(logIn("unknown", PASSWORD))
+            .hasStatus(401)
+            .bodyJson().extractingPath("$.detail").isEqualTo("Username or password is incorrect");
+    }
+
+    @Test
+    void reportsMissingCredentialsAsBadRequest() {
+        assertThat(post(AuthController.BASE_PATH + AuthController.LOGIN_PATH, "{}", new MockHttpSession()))
+            .hasStatus(400)
+            .bodyJson().extractingPath("$.errors").isEqualTo(Map.of(
+                "username", "Username is required",
+                "password", "Password is required"));
+    }
+
+    @Test
+    void reportsNoCurrentUserWithoutLogin() {
+        assertThat(currentUser(new MockHttpSession())).hasStatus(401);
+    }
+
+    @Test
+    void reportsNoCurrentUserWhenUserNoLongerExists() {
+        register("alice", "alice@example.com", PASSWORD);
+        MockHttpSession session = sessionOf(logIn("alice", PASSWORD));
+        deleteUsers();
+
+        assertThat(currentUser(session)).hasStatus(401);
+    }
+
+    @Test
+    void rejectsRequestWithoutCsrfToken() {
+        assertThat(mockMvc.post().uri(AuthController.BASE_PATH + AuthController.REGISTER_PATH)
+            .contentType(MediaType.APPLICATION_JSON).content("{}")).hasStatus(403);
     }
 
     private MvcTestResult register(final String username, final String email, final String password) {
@@ -107,8 +180,35 @@ class AuthControllerTest {
             """.formatted(username, email, password));
     }
 
+    private MvcTestResult logIn(final String username, final String password) {
+        return logIn(username, password, new MockHttpSession());
+    }
+
+    private MvcTestResult logIn(final String username, final String password, final MockHttpSession session) {
+        return post(AuthController.BASE_PATH + AuthController.LOGIN_PATH, """
+            {"username": "%s", "password": "%s"}
+            """.formatted(username, password), session);
+    }
+
+    private MvcTestResult currentUser(final MockHttpSession session) {
+        return mockMvc.get()
+            .uri(AuthController.BASE_PATH + AuthController.CURRENT_USER_PATH).session(session).exchange();
+    }
+
+    private static MockHttpSession sessionOf(final MvcTestResult result) {
+        return (MockHttpSession) result.getRequest().getSession();
+    }
+
     private MvcTestResult post(final String body) {
-        return mockMvc.post().uri("/api/auth/register")
+        return post(AuthController.BASE_PATH + AuthController.REGISTER_PATH, body, new MockHttpSession());
+    }
+
+    private MvcTestResult post(final String uri, final String body, final MockHttpSession session) {
+        return mockMvc.post().uri(uri).session(session).with(csrf())
+            .with(request -> {
+                request.setRequestedSessionId(session.getId());
+                return request;
+            })
             .contentType(MediaType.APPLICATION_JSON).content(body).exchange();
     }
 

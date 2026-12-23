@@ -1,5 +1,7 @@
 package at.borrowhub.app;
 
+import at.borrowhub.app.api.ApiPaths;
+import at.borrowhub.app.api.HealthController;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -35,10 +37,10 @@ class FrontendRoutingConfigTest {
 
     @Test
     void keepsApiResponses() {
-        assertThat(mockMvc.get().uri("/api/health"))
+        assertThat(mockMvc.get().uri(HealthController.HEALTH_PATH))
             .hasStatusOk()
             .bodyText().doesNotContain("<app-root>");
-        assertThat(mockMvc.get().uri("/api/unknown").with(user("alice")))
+        assertThat(mockMvc.get().uri(ApiPaths.API_PATH + "/unknown").with(user("alice")))
             .hasStatus(404);
     }
 }

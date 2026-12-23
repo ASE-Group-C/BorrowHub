@@ -2,6 +2,7 @@ import { Component, inject, signal } from '@angular/core';
 import { HealthControllerService, SystemVersionControllerService } from '../../generated';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { catchError, map, of } from 'rxjs';
+import { UserSessionService } from '../user-session.service';
 
 @Component({
   imports: [],
@@ -11,6 +12,7 @@ import { catchError, map, of } from 'rxjs';
 })
 export class Home {
   protected readonly title = signal('ng-frontend');
+  protected readonly currentUser = inject(UserSessionService).currentUser;
 
   private readonly systemVersionControllerService = inject(SystemVersionControllerService);
   protected readonly systemVersion = toSignal(

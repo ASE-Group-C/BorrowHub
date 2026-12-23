@@ -1,42 +1,73 @@
 package at.borrowhub.app.api;
 
+import at.borrowhub.app.security.SessionAuthenticator;
 import at.borrowhub.domain.user.AuthenticationInteractor;
 import at.borrowhub.domain.user.Role;
 import at.borrowhub.domain.user.User;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.UUID;
 
 @RestController
-@RequestMapping("/api/auth")
+@RequestMapping(AuthController.BASE_PATH)
 public class AuthController {
+
+    public static final String BASE_PATH = ApiPaths.API_PATH + "/auth";
+    public static final String REGISTER_PATH = "/register";
+    public static final String LOGIN_PATH = "/login";
+    public static final String CURRENT_USER_PATH = "/me";
 
     private final AuthenticationInteractor authenticationInteractor;
     private final PasswordEncoder passwordEncoder;
+    private final SessionAuthenticator sessionAuthenticator;
 
     public AuthController(final AuthenticationInteractor authenticationInteractor,
-                          final PasswordEncoder passwordEncoder) {
+                          final PasswordEncoder passwordEncoder,
+                          final SessionAuthenticator sessionAuthenticator) {
         this.authenticationInteractor = authenticationInteractor;
         this.passwordEncoder = passwordEncoder;
+        this.sessionAuthenticator = sessionAuthenticator;
     }
 
-    @PostMapping("/register")
+    @PostMapping(REGISTER_PATH)
     @ResponseStatus(HttpStatus.CREATED)
-    public RegisterResponse register(@Valid @RequestBody final RegisterRequest request) {
-        String passwordHash = passwordEncoder.encode(request.password());
-        User user = authenticationInteractor.register(request.username(), request.email(), passwordHash);
-        return RegisterResponse.from(user);
+    public UserResponse register(@Valid @RequestBody final RegisterRequest registration,
+                                 final HttpServletRequest request, final HttpServletResponse response) {
+        String passwordHash = passwordEncoder.encode(registration.password());
+        User user = authenticationInteractor.register(registration.username(), registration.email(), passwordHash);
+        sessionAuthenticator.logIn(user, request, response);
+        return UserResponse.from(user);
+    }
+
+    @PostMapping(LOGIN_PATH)
+    public UserResponse logIn(@Valid @RequestBody final LoginRequest credentials,
+                              final HttpServletRequest request, final HttpServletResponse response) {
+        User user = authenticationInteractor.logIn(credentials.username(), credentials.password());
+        sessionAuthenticator.logIn(user, request, response);
+        return UserResponse.from(user);
+    }
+
+    @GetMapping(CURRENT_USER_PATH)
+    public UserResponse currentUser(@AuthenticationPrincipal final UUID userId) {
+        return authenticationInteractor.findUser(userId)
+            .map(UserResponse::from)
+            .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED));
     }
 
     public record RegisterRequest(
@@ -56,10 +87,15 @@ public class AuthController {
         String password) {
     }
 
-    public record RegisterResponse(UUID id, String username, String email, Role role) {
+    public record LoginRequest(
+        @NotBlank(message = "Username is required") String username,
+        @NotBlank(message = "Password is required") String password) {
+    }
 
-        static RegisterResponse from(final User user) {
-            return new RegisterResponse(user.id(), user.username(), user.email(), user.role());
+    public record UserResponse(UUID id, String username, String email, Role role) {
+
+        static UserResponse from(final User user) {
+            return new UserResponse(user.id(), user.username(), user.email(), user.role());
         }
     }
 }
