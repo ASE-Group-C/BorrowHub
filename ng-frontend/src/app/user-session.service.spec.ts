@@ -62,4 +62,20 @@ describe('UserSessionService', () => {
 
     expect(userSessionService.currentUser()).toBeUndefined();
   });
+
+  it('should stop waiting when the backend does not answer', async () => {
+    vi.useFakeTimers();
+    try {
+      const restoration = userSessionService.restore();
+      const request = httpTestingController.expectOne('/borrow-hub/api/auth/me');
+
+      await vi.advanceTimersByTimeAsync(3000);
+      await restoration;
+
+      expect(request.cancelled).toBe(true);
+      expect(userSessionService.currentUser()).toBeUndefined();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
 });

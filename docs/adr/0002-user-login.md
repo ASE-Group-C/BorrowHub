@@ -16,6 +16,7 @@ from the same origin as the API.
 - Registration logs the new user in.
 - `GET /api/auth/me` returns the logged in user, or 401.
 - CSRF protection is enabled because the browser sends the session cookie automatically.
+- Login and registration change the session ID and the CSRF token.
 - A wrong password and an unknown username return the same error.
 
 ## Consequences

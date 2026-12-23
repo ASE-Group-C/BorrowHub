@@ -1,6 +1,8 @@
 import { inject, Injectable, signal } from '@angular/core';
-import { firstValueFrom } from 'rxjs';
+import { firstValueFrom, timeout } from 'rxjs';
 import { AuthControllerService, LoginRequest, RegisterRequest, UserResponse } from '../generated';
+
+const RESTORE_TIMEOUT_IN_MS = 3000;
 
 @Injectable({ providedIn: 'root' })
 export class UserSessionService {
@@ -19,7 +21,11 @@ export class UserSessionService {
 
   async restore(): Promise<void> {
     try {
-      this.user.set(await firstValueFrom(this.authControllerService.currentUser()));
+      this.user.set(
+        await firstValueFrom(
+          this.authControllerService.currentUser().pipe(timeout(RESTORE_TIMEOUT_IN_MS)),
+        ),
+      );
     } catch {
       this.user.set(undefined);
     }

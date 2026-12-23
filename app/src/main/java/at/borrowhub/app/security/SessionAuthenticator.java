@@ -8,7 +8,6 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.authority.AuthorityUtils;
 import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.security.web.authentication.session.ChangeSessionIdAuthenticationStrategy;
 import org.springframework.security.web.authentication.session.SessionAuthenticationStrategy;
 import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
 import org.springframework.security.web.context.SecurityContextRepository;
@@ -18,7 +17,11 @@ import org.springframework.stereotype.Component;
 public class SessionAuthenticator {
 
     private final SecurityContextRepository securityContextRepository = new HttpSessionSecurityContextRepository();
-    private final SessionAuthenticationStrategy sessionStrategy = new ChangeSessionIdAuthenticationStrategy();
+    private final SessionAuthenticationStrategy sessionStrategy;
+
+    public SessionAuthenticator(final SessionAuthenticationStrategy sessionStrategy) {
+        this.sessionStrategy = sessionStrategy;
+    }
 
     public void logIn(final User user, final HttpServletRequest request, final HttpServletResponse response) {
         Authentication authentication = UsernamePasswordAuthenticationToken.authenticated(
