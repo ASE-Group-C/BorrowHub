@@ -42,9 +42,11 @@ public class AuthController {
 
     @PostMapping("/register")
     @ResponseStatus(HttpStatus.CREATED)
-    public UserResponse register(@Valid @RequestBody final RegisterRequest request) {
-        String passwordHash = passwordEncoder.encode(request.password());
-        User user = authenticationInteractor.register(request.username(), request.email(), passwordHash);
+    public UserResponse register(@Valid @RequestBody final RegisterRequest registration,
+                                 final HttpServletRequest request, final HttpServletResponse response) {
+        String passwordHash = passwordEncoder.encode(registration.password());
+        User user = authenticationInteractor.register(registration.username(), registration.email(), passwordHash);
+        sessionAuthenticator.logIn(user, request, response);
         return UserResponse.from(user);
     }
 

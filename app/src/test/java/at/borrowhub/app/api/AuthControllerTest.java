@@ -104,6 +104,14 @@ class AuthControllerTest {
     }
 
     @Test
+    void logsInAfterRegistration() {
+        MvcTestResult registration = register("alice", "alice@example.com", PASSWORD);
+
+        assertThat(currentUser(sessionOf(registration)))
+            .hasStatus(200).bodyJson().extractingPath("$.username").isEqualTo("alice");
+    }
+
+    @Test
     void logsInWithCorrectPassword() {
         register("alice", "alice@example.com", PASSWORD);
 
