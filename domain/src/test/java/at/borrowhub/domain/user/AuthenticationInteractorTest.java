@@ -13,7 +13,8 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 class AuthenticationInteractorTest {
 
     private final InMemoryUserRepository userRepository = new InMemoryUserRepository();
-    private final AuthenticationInteractor interactor = new AuthenticationInteractor(userRepository);
+    private final AuthenticationInteractor interactor = new AuthenticationInteractor(
+        userRepository, (password, passwordHash) -> passwordHash.equals("hash of " + password));
 
     @Test
     void registersBorrowerWithLowerCaseUsernameAndEmail() {
@@ -44,6 +45,36 @@ class AuthenticationInteractorTest {
             .isInstanceOf(UserAlreadyExistsException.class)
             .hasMessage("Email is already registered");
         assertThat(userRepository.users).hasSize(1);
+    }
+
+    @Test
+    void logsInWithCorrectPasswordIgnoringUsernameCase() {
+        User user = interactor.register("alice", "alice@example.com", "hash of secret");
+
+        assertThat(interactor.logIn("ALICE", "secret")).isEqualTo(user);
+    }
+
+    @Test
+    void rejectsWrongPassword() {
+        interactor.register("alice", "alice@example.com", "hash of secret");
+
+        assertThatThrownBy(() -> interactor.logIn("alice", "wrong"))
+            .isInstanceOf(InvalidCredentialsException.class)
+            .hasMessage("Username or password is incorrect");
+    }
+
+    @Test
+    void rejectsUnknownUsernameWithSameMessage() {
+        assertThatThrownBy(() -> interactor.logIn("unknown", "secret"))
+            .isInstanceOf(InvalidCredentialsException.class)
+            .hasMessage("Username or password is incorrect");
+    }
+
+    @Test
+    void findsRegisteredUserById() {
+        User user = interactor.register("alice", "alice@example.com", "hash");
+
+        assertThat(interactor.findUser(user.id())).contains(user);
     }
 
     private static final class InMemoryUserRepository implements UserRepository {
