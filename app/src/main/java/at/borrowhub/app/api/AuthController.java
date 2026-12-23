@@ -25,8 +25,13 @@ import org.springframework.web.server.ResponseStatusException;
 import java.util.UUID;
 
 @RestController
-@RequestMapping("/api/auth")
+@RequestMapping(AuthController.BASE_PATH)
 public class AuthController {
+
+    public static final String BASE_PATH = ApiPaths.API_PATH + "/auth";
+    public static final String REGISTER_PATH = "/register";
+    public static final String LOGIN_PATH = "/login";
+    public static final String CURRENT_USER_PATH = "/me";
 
     private final AuthenticationInteractor authenticationInteractor;
     private final PasswordEncoder passwordEncoder;
@@ -40,7 +45,7 @@ public class AuthController {
         this.sessionAuthenticator = sessionAuthenticator;
     }
 
-    @PostMapping("/register")
+    @PostMapping(REGISTER_PATH)
     @ResponseStatus(HttpStatus.CREATED)
     public UserResponse register(@Valid @RequestBody final RegisterRequest registration,
                                  final HttpServletRequest request, final HttpServletResponse response) {
@@ -50,7 +55,7 @@ public class AuthController {
         return UserResponse.from(user);
     }
 
-    @PostMapping("/login")
+    @PostMapping(LOGIN_PATH)
     public UserResponse logIn(@Valid @RequestBody final LoginRequest credentials,
                               final HttpServletRequest request, final HttpServletResponse response) {
         User user = authenticationInteractor.logIn(credentials.username(), credentials.password());
@@ -58,7 +63,7 @@ public class AuthController {
         return UserResponse.from(user);
     }
 
-    @GetMapping("/me")
+    @GetMapping(CURRENT_USER_PATH)
     public UserResponse currentUser(@AuthenticationPrincipal final UUID userId) {
         return authenticationInteractor.findUser(userId)
             .map(UserResponse::from)

@@ -1,5 +1,9 @@
 package at.borrowhub.app.security;
 
+import at.borrowhub.app.SystemVersionController;
+import at.borrowhub.app.api.ApiPaths;
+import at.borrowhub.app.api.AuthController;
+import at.borrowhub.app.api.HealthController;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -23,9 +27,13 @@ public class SecurityConfig {
             .requestCache(AbstractHttpConfigurer::disable)
             .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.IF_REQUIRED))
             .authorizeHttpRequests(requests -> requests
-                .requestMatchers(HttpMethod.POST, "/api/auth/register", "/api/auth/login").permitAll()
-                .requestMatchers(HttpMethod.GET, "/api/health", "/api/system/version").permitAll()
-                .requestMatchers("/api/**").authenticated()
+                .requestMatchers(HttpMethod.POST,
+                    AuthController.BASE_PATH + AuthController.REGISTER_PATH,
+                    AuthController.BASE_PATH + AuthController.LOGIN_PATH).permitAll()
+                .requestMatchers(HttpMethod.GET,
+                    HealthController.HEALTH_PATH,
+                    SystemVersionController.BASE_PATH + SystemVersionController.VERSION_PATH).permitAll()
+                .requestMatchers(ApiPaths.API_PATH + "/**").authenticated()
                 .anyRequest().permitAll())
             .exceptionHandling(exceptions -> exceptions
                 .authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))

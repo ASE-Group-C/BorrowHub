@@ -1,5 +1,6 @@
 package at.borrowhub.acceptance.driver;
 
+import at.borrowhub.app.api.AuthController;
 import at.borrowhub.app.api.AuthController.UserResponse;
 import at.borrowhub.domain.user.Role;
 import at.borrowhub.domain.user.User;
@@ -31,7 +32,7 @@ public class AppBorrowerDriver implements BorrowerDriver {
     @Override
     public String register() {
         String username = "borrower-" + UUID.randomUUID().toString().substring(0, 8);
-        MvcTestResult registration = post("/api/auth/register", """
+        MvcTestResult registration = post(AuthController.BASE_PATH + AuthController.REGISTER_PATH, """
             {"username": "%s", "email": "%s@example.com", "password": "%s"}
             """.formatted(username, username, PASSWORD));
         assertThat(registration).hasStatus(201);
@@ -50,7 +51,8 @@ public class AppBorrowerDriver implements BorrowerDriver {
 
     @Override
     public void assertLoggedIn(final String userId) {
-        MvcTestResult currentUser = mockMvc.get().uri("/api/auth/me").session(session).exchange();
+        MvcTestResult currentUser = mockMvc.get()
+            .uri(AuthController.BASE_PATH + AuthController.CURRENT_USER_PATH).session(session).exchange();
         assertThat(currentUser).hasStatus(200);
         assertThat(userIn(currentUser).id()).hasToString(userId);
     }
@@ -61,7 +63,7 @@ public class AppBorrowerDriver implements BorrowerDriver {
     }
 
     private MvcTestResult logIn(final String userId, final String password) {
-        return post("/api/auth/login", """
+        return post(AuthController.BASE_PATH + AuthController.LOGIN_PATH, """
             {"username": "%s", "password": "%s"}
             """.formatted(findUser(userId).username(), password));
     }

@@ -100,7 +100,7 @@ class AuthControllerTest {
 
     @Test
     void requiresAuthenticationForOtherApiPaths() {
-        assertThat(mockMvc.get().uri("/api/test")).hasStatus(401);
+        assertThat(mockMvc.get().uri(ApiPaths.API_PATH + "/unknown")).hasStatus(401);
     }
 
     @Test
@@ -147,7 +147,7 @@ class AuthControllerTest {
 
     @Test
     void reportsMissingCredentialsAsBadRequest() {
-        assertThat(post("/api/auth/login", "{}", new MockHttpSession()))
+        assertThat(post(AuthController.BASE_PATH + AuthController.LOGIN_PATH, "{}", new MockHttpSession()))
             .hasStatus(400)
             .bodyJson().extractingPath("$.errors").isEqualTo(Map.of(
                 "username", "Username is required",
@@ -170,7 +170,7 @@ class AuthControllerTest {
 
     @Test
     void rejectsRequestWithoutCsrfToken() {
-        assertThat(mockMvc.post().uri("/api/auth/register")
+        assertThat(mockMvc.post().uri(AuthController.BASE_PATH + AuthController.REGISTER_PATH)
             .contentType(MediaType.APPLICATION_JSON).content("{}")).hasStatus(403);
     }
 
@@ -185,13 +185,14 @@ class AuthControllerTest {
     }
 
     private MvcTestResult logIn(final String username, final String password, final MockHttpSession session) {
-        return post("/api/auth/login", """
+        return post(AuthController.BASE_PATH + AuthController.LOGIN_PATH, """
             {"username": "%s", "password": "%s"}
             """.formatted(username, password), session);
     }
 
     private MvcTestResult currentUser(final MockHttpSession session) {
-        return mockMvc.get().uri("/api/auth/me").session(session).exchange();
+        return mockMvc.get()
+            .uri(AuthController.BASE_PATH + AuthController.CURRENT_USER_PATH).session(session).exchange();
     }
 
     private static MockHttpSession sessionOf(final MvcTestResult result) {
@@ -199,7 +200,7 @@ class AuthControllerTest {
     }
 
     private MvcTestResult post(final String body) {
-        return post("/api/auth/register", body, new MockHttpSession());
+        return post(AuthController.BASE_PATH + AuthController.REGISTER_PATH, body, new MockHttpSession());
     }
 
     private MvcTestResult post(final String uri, final String body, final MockHttpSession session) {
