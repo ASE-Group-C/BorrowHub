@@ -104,8 +104,10 @@ describe('Register', () => {
   it('should not send a request when the form is invalid', async () => {
     await enterPasswords('correct-horse', 'other');
     submitForm();
+    await fixture.whenStable();
 
     httpTestingController.expectNone('/borrow-hub/api/auth/register');
+    expect(shownErrors()).toEqual(['Passwords do not match']);
   });
 
   it('should show errors reported by the backend at their fields', async () => {
