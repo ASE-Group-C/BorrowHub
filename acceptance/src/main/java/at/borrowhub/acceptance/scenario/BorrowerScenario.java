@@ -16,4 +16,24 @@ abstract class BorrowerScenario {
         String userId = borrowerDriver.register();
         borrowerDriver.assertRegistered(userId);
     }
+
+    @Test
+    void loggedInAfterRegistration() {
+        String userId = borrowerDriver.register();
+        borrowerDriver.assertLoggedIn(userId);
+    }
+
+    @Test
+    void logIn() {
+        String userId = borrowerDriver.register();
+        borrowerDriver.register();
+        borrowerDriver.logIn(userId);
+        borrowerDriver.assertLoggedIn(userId);
+    }
+
+    @Test
+    void rejectLoginWithWrongPassword() {
+        String userId = borrowerDriver.register();
+        borrowerDriver.assertLoginWithWrongPasswordRejected(userId);
+    }
 }
