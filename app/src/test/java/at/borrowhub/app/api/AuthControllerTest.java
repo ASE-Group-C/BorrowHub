@@ -166,6 +166,7 @@ class AuthControllerTest {
         deleteUsers();
 
         assertThat(currentUser(session)).hasStatus(401);
+        assertThat(session.isInvalid()).isTrue();
     }
 
     @Test

@@ -64,10 +64,14 @@ public class AuthController {
     }
 
     @GetMapping(CURRENT_USER_PATH)
-    public UserResponse currentUser(@AuthenticationPrincipal final UUID userId) {
+    public UserResponse currentUser(@AuthenticationPrincipal final UUID userId,
+                                    final HttpServletRequest request) {
         return authenticationInteractor.findUser(userId)
             .map(UserResponse::from)
-            .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED));
+            .orElseThrow(() -> {
+                sessionAuthenticator.logOut(request);
+                return new ResponseStatusException(HttpStatus.UNAUTHORIZED);
+            });
     }
 
     public record RegisterRequest(
