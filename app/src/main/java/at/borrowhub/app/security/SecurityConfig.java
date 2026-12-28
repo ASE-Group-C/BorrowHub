@@ -49,6 +49,8 @@ public class SecurityConfig {
     }
 
     @Bean
+    // Angular needs to read the XSRF-TOKEN cookie (see ADR 0002)
+    @SuppressWarnings("java:S3330")
     CsrfTokenRepository csrfTokenRepository() {
         return CookieCsrfTokenRepository.withHttpOnlyFalse();
     }
