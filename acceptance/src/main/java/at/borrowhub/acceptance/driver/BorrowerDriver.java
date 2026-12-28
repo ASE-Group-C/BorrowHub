@@ -4,11 +4,11 @@ public interface BorrowerDriver {
 
     String register();
 
-    void assertRegistered(String userId);
+    void assertRegistered(String username);
 
-    void logIn(String userId);
+    void logIn(String username);
 
-    void assertLoggedIn(String userId);
+    void assertLoggedIn(String username);
 
-    void assertLoginWithWrongPasswordRejected(String userId);
+    void assertLoginWithWrongPasswordRejected(String username);
 }

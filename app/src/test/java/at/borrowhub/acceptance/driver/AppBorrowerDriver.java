@@ -3,8 +3,6 @@ package at.borrowhub.acceptance.driver;
 import at.borrowhub.app.api.AuthController;
 import at.borrowhub.app.api.AuthController.UserResponse;
 import at.borrowhub.domain.user.Role;
-import at.borrowhub.domain.user.User;
-import at.borrowhub.domain.user.UserRepository;
 import org.springframework.http.MediaType;
 import org.springframework.mock.web.MockHttpSession;
 import org.springframework.test.web.servlet.assertj.MockMvcTester;
@@ -21,12 +19,10 @@ public class AppBorrowerDriver implements BorrowerDriver {
     private static final String WRONG_PASSWORD = "wrong-horse";
 
     private final MockMvcTester mockMvc;
-    private final UserRepository userRepository;
     private final MockHttpSession session = new MockHttpSession();
 
-    public AppBorrowerDriver(final MockMvcTester mockMvc, final UserRepository userRepository) {
+    public AppBorrowerDriver(final MockMvcTester mockMvc) {
         this.mockMvc = mockMvc;
-        this.userRepository = userRepository;
     }
 
     @Override
@@ -36,45 +32,52 @@ public class AppBorrowerDriver implements BorrowerDriver {
             {"username": "%s", "email": "%s@example.com", "password": "%s"}
             """.formatted(username, username, PASSWORD));
         assertThat(registration).hasStatus(201);
-        return userIn(registration).id().toString();
+        return userIn(registration).username();
     }
 
     @Override
-    public void assertRegistered(final String userId) {
-        assertThat(findUser(userId).role()).isEqualTo(Role.BORROWER);
+    public void assertRegistered(final String username) {
+        MvcTestResult freshLogin = mockMvc.post()
+            .uri(AuthController.BASE_PATH + AuthController.LOGIN_PATH)
+            .with(csrf())
+            .contentType(MediaType.APPLICATION_JSON)
+            .content("""
+                {"username": "%s", "password": "%s"}
+                """.formatted(username, PASSWORD))
+            .exchange();
+        assertThat(freshLogin).hasStatus(200);
+        UserResponse user = userIn(freshLogin);
+        assertThat(user.username()).isEqualTo(username);
+        assertThat(user.role()).isEqualTo(Role.BORROWER);
     }
 
     @Override
-    public void logIn(final String userId) {
-        assertThat(logIn(userId, PASSWORD)).hasStatus(200);
+    public void logIn(final String username) {
+        assertThat(logIn(username, PASSWORD)).hasStatus(200);
     }
 
     @Override
-    public void assertLoggedIn(final String userId) {
+    public void assertLoggedIn(final String username) {
         MvcTestResult currentUser = mockMvc.get()
             .uri(AuthController.BASE_PATH + AuthController.CURRENT_USER_PATH).session(session).exchange();
         assertThat(currentUser).hasStatus(200);
-        assertThat(userIn(currentUser).id()).hasToString(userId);
+        assertThat(userIn(currentUser).username()).isEqualTo(username);
     }
 
     @Override
-    public void assertLoginWithWrongPasswordRejected(final String userId) {
-        assertThat(logIn(userId, WRONG_PASSWORD)).hasStatus(401);
+    public void assertLoginWithWrongPasswordRejected(final String username) {
+        assertThat(logIn(username, WRONG_PASSWORD)).hasStatus(401);
     }
 
-    private MvcTestResult logIn(final String userId, final String password) {
+    private MvcTestResult logIn(final String username, final String password) {
         return post(AuthController.BASE_PATH + AuthController.LOGIN_PATH, """
             {"username": "%s", "password": "%s"}
-            """.formatted(findUser(userId).username(), password));
+            """.formatted(username, password));
     }
 
     private MvcTestResult post(final String uri, final String body) {
         return mockMvc.post().uri(uri).session(session).with(csrf())
             .contentType(MediaType.APPLICATION_JSON).content(body).exchange();
-    }
-
-    private User findUser(final String userId) {
-        return userRepository.findById(UUID.fromString(userId)).orElseThrow();
     }
 
     private static UserResponse userIn(final MvcTestResult result) {
