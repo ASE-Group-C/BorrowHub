@@ -2,16 +2,14 @@ package at.borrowhub.domain.user;
 
 import org.junit.jupiter.api.Test;
 
-import java.util.ArrayList;
-import java.util.List;
-
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 class AuthenticationInteractorTest {
 
     private final InMemoryUserRepository userRepository = new InMemoryUserRepository();
-    private final AuthenticationInteractor interactor = new AuthenticationInteractor(userRepository);
+    private final AuthenticationInteractor interactor = new AuthenticationInteractor(
+        userRepository, (password, passwordHash) -> passwordHash.equals("hash of " + password));
 
     @Test
     void registersBorrowerWithLowerCaseUsernameAndEmail() {
@@ -21,7 +19,7 @@ class AuthenticationInteractorTest {
         assertThat(user.email()).isEqualTo("alice@example.com");
         assertThat(user.passwordHash()).isEqualTo("hash");
         assertThat(user.role()).isEqualTo(Role.BORROWER);
-        assertThat(userRepository.users).containsExactly(user);
+        assertThat(userRepository.users()).containsExactly(user);
     }
 
     @Test
@@ -31,7 +29,7 @@ class AuthenticationInteractorTest {
         assertThatThrownBy(() -> interactor.register("ALICE", "other@example.com", "hash"))
             .isInstanceOf(UserAlreadyExistsException.class)
             .hasMessage("Username is already taken");
-        assertThat(userRepository.users).hasSize(1);
+        assertThat(userRepository.users()).hasSize(1);
     }
 
     @Test
@@ -41,26 +39,36 @@ class AuthenticationInteractorTest {
         assertThatThrownBy(() -> interactor.register("other", "ALICE@example.com", "hash"))
             .isInstanceOf(UserAlreadyExistsException.class)
             .hasMessage("Email is already registered");
-        assertThat(userRepository.users).hasSize(1);
+        assertThat(userRepository.users()).hasSize(1);
     }
 
-    private static final class InMemoryUserRepository implements UserRepository {
+    @Test
+    void logsInWithCorrectPasswordIgnoringUsernameCase() {
+        User user = interactor.register("alice", "alice@example.com", "hash of secret");
 
-        private final List<User> users = new ArrayList<>();
+        assertThat(interactor.logIn("ALICE", "secret")).isEqualTo(user);
+    }
 
-        @Override
-        public boolean existsByUsername(final String username) {
-            return users.stream().anyMatch(user -> user.username().equals(username));
-        }
+    @Test
+    void rejectsWrongPassword() {
+        interactor.register("alice", "alice@example.com", "hash of secret");
 
-        @Override
-        public boolean existsByEmail(final String email) {
-            return users.stream().anyMatch(user -> user.email().equals(email));
-        }
+        assertThatThrownBy(() -> interactor.logIn("alice", "wrong"))
+            .isInstanceOf(InvalidCredentialsException.class)
+            .hasMessage("Username or password is incorrect");
+    }
 
-        @Override
-        public void add(final User user) {
-            users.add(user);
-        }
+    @Test
+    void rejectsUnknownUsernameWithSameMessage() {
+        assertThatThrownBy(() -> interactor.logIn("unknown", "secret"))
+            .isInstanceOf(InvalidCredentialsException.class)
+            .hasMessage("Username or password is incorrect");
+    }
+
+    @Test
+    void findsRegisteredUserById() {
+        User user = interactor.register("alice", "alice@example.com", "hash");
+
+        assertThat(interactor.findUser(user.id())).contains(user);
     }
 }

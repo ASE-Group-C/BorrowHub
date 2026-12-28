@@ -47,6 +47,10 @@
         }
       </mat-form-field>
 
+      @if (registerForm().errors()[0]; as error) {
+        <mat-error role="alert">{{ error.message }}</mat-error>
+      }
+
       <button matButton="filled" type="submit">Create account</button>
     </form>
   </mat-card-content>

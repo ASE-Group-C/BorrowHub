@@ -1,5 +1,8 @@
 <h1>BorrowHub</h1>
 <p>Hello from {{ title() }}</p>
+@if (currentUser(); as user) {
+  <p>Logged in as {{ user.username }} ({{ user.role }})</p>
+}
 <p>Connection status to backend: {{ connectionStatus() }}</p>
 
 <h3>Build Version: {{ systemVersion()?.version }}</h3>
