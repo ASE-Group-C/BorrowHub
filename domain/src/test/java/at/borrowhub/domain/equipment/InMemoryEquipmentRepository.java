@@ -5,6 +5,8 @@ import at.borrowhub.domain.equipment.model.EquipmentId;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
 import java.util.Optional;
 import java.util.function.Predicate;
 
@@ -31,27 +33,36 @@ public class InMemoryEquipmentRepository implements EquipmentRepository {
             .toList();
     }
 
-    private Predicate<Equipment> matchesQuery(final CatalogFilter filter) {
+    private static Predicate<Equipment> matchesQuery(final CatalogFilter filter) {
         final String query = filter.query();
         if (query == null || query.isBlank()) {
             return equipment -> true;
         }
-        return equipment -> equipment.name().contains(query);
+        String normalized = query.trim().toLowerCase(Locale.ROOT);
+        return equipment -> equipment.name().toLowerCase(Locale.ROOT).contains(normalized)
+            || equipment.description().toLowerCase(Locale.ROOT).contains(normalized);
     }
 
-    private Predicate<Equipment> matchesCategory(final CatalogFilter filter) {
+    private static Predicate<Equipment> matchesCategory(final CatalogFilter filter) {
         if (filter.category() == null) {
             return equipment -> true;
         }
         return equipment -> equipment.category().equals(filter.category());
     }
 
-    private Predicate<Equipment> matchesSpecifications(final CatalogFilter filter) {
-        final var specifications = filter.specifications();
+    private static Predicate<Equipment> matchesSpecifications(final CatalogFilter filter) {
+        final Map<String, String> specifications = filter.specifications();
         if (specifications == null || specifications.isEmpty()) {
             return equipment -> true;
         }
-        return equipment -> equipment.specifications().entrySet().containsAll(specifications.entrySet());
+        return equipment -> specifications.entrySet().stream()
+            .allMatch(required -> hasMatchingSpec(equipment.specifications(), required.getKey(), required.getValue()));
+    }
+
+    private static boolean hasMatchingSpec(final Map<String, String> equipmentSpecs,
+                                           final String key, final String value) {
+        return equipmentSpecs.entrySet().stream().anyMatch(entry ->
+            entry.getKey().equalsIgnoreCase(key) && entry.getValue().equalsIgnoreCase(value));
     }
 
     @Override
