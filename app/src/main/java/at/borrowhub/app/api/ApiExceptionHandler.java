@@ -1,5 +1,7 @@
 package at.borrowhub.app.api;
 
+import at.borrowhub.domain.equipment.EquipmentNotFoundException;
+import at.borrowhub.domain.equipment.UnitCodeAlreadyExistsException;
 import at.borrowhub.domain.user.InvalidCredentialsException;
 import at.borrowhub.domain.user.UserAlreadyExistsException;
 import org.springframework.http.HttpStatus;
@@ -34,6 +36,18 @@ public class ApiExceptionHandler {
     ResponseEntity<ProblemDetail> handleInvalidCredentials(final InvalidCredentialsException exception) {
         return ResponseEntity.of(
             ProblemDetail.forStatusAndDetail(HttpStatus.UNAUTHORIZED, exception.getMessage())).build();
+    }
+
+    @ExceptionHandler(EquipmentNotFoundException.class)
+    ResponseEntity<ProblemDetail> handleEquipmentNotFound() {
+        return ResponseEntity.of(
+            ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, "Equipment not found")).build();
+    }
+
+    @ExceptionHandler(UnitCodeAlreadyExistsException.class)
+    ResponseEntity<ProblemDetail> handleUnitCodeAlreadyExists() {
+        return fieldErrors(HttpStatus.CONFLICT, "Unit code already exists",
+            Map.of("unitCode", "Unit code already exists"));
     }
 
     private static ResponseEntity<ProblemDetail> fieldErrors(final HttpStatus status, final String detail,
