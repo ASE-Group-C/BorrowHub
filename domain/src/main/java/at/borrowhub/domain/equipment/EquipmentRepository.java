@@ -14,5 +14,5 @@ public interface EquipmentRepository {
 
     List<Equipment> findAll(CatalogFilter filter);
 
-    void add(Equipment equipment);
+    Equipment add(Equipment equipment);
 }

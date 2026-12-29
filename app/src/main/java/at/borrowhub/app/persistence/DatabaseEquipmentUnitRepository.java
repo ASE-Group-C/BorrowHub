@@ -32,9 +32,10 @@ class DatabaseEquipmentUnitRepository implements EquipmentUnitRepository {
     }
 
     @Override
-    public void add(EquipmentUnit unit) {
+    public EquipmentUnit add(EquipmentUnit unit) {
         try {
-            equipmentUnitJpaRepository.saveAndFlush(EquipmentUnitEntity.from(unit));
+            EquipmentUnitEntity saved = equipmentUnitJpaRepository.saveAndFlush(EquipmentUnitEntity.from(unit));
+            return EquipmentUnitEntity.toEquipmentUnit(saved);
         } catch (DataIntegrityViolationException e) {
             if (existsByUnitCode(unit.unitCode())) {
                 throw new UnitCodeAlreadyExistsException();

@@ -2,6 +2,7 @@ package at.borrowhub.app.persistence;
 
 import at.borrowhub.domain.equipment.model.Category;
 import at.borrowhub.domain.equipment.model.Equipment;
+import at.borrowhub.domain.equipment.model.EquipmentDetails;
 import at.borrowhub.domain.equipment.model.EquipmentId;
 import at.borrowhub.domain.equipment.model.PhotoReference;
 import at.borrowhub.domain.equipment.model.Pricing;
@@ -94,14 +95,16 @@ class EquipmentEntity {
 
         return new Equipment(
             new EquipmentId(entity.id),
-            entity.name,
-            entity.description,
-            entity.category,
-            photos,
-            specifications,
-            includedAccessories,
-            toPricing(entity),
-            entity.lendingInstructions
+            new EquipmentDetails(
+                entity.name,
+                entity.description,
+                entity.category,
+                photos,
+                specifications,
+                includedAccessories,
+                toPricing(entity),
+                entity.lendingInstructions
+            )
         );
     }
 

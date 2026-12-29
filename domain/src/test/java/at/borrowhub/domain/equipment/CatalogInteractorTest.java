@@ -3,9 +3,9 @@ package at.borrowhub.domain.equipment;
 import at.borrowhub.domain.equipment.model.Category;
 import at.borrowhub.domain.equipment.model.Condition;
 import at.borrowhub.domain.equipment.model.Equipment;
+import at.borrowhub.domain.equipment.model.EquipmentDetails;
 import at.borrowhub.domain.equipment.model.EquipmentId;
 import at.borrowhub.domain.equipment.model.EquipmentUnit;
-import at.borrowhub.domain.equipment.model.EquipmentUnitId;
 import at.borrowhub.domain.equipment.model.UnitCode;
 import org.junit.jupiter.api.Test;
 
@@ -23,10 +23,11 @@ class CatalogInteractorTest {
 
     @Test
     void addsNewEquipment() {
-        Equipment camera = equipment("Camera", Category.CAMERA);
+        EquipmentDetails details = equipmentDetails("Camera", Category.CAMERA);
 
-        catalogInteractor.addEquipment(camera);
+        Equipment camera = catalogInteractor.addEquipment(details);
 
+        assertThat(camera.details()).isEqualTo(details);
         assertThat(catalogInteractor.getEquipment(camera.id())).contains(camera);
     }
 
@@ -39,20 +40,20 @@ class CatalogInteractorTest {
 
     @Test
     void findsEquipmentByIdAmongMultiple() {
-        Equipment camera = equipment("Camera", Category.CAMERA);
-        Equipment lens = equipment("Lens", Category.LENS);
-        catalogInteractor.addEquipment(camera);
-        catalogInteractor.addEquipment(lens);
+        EquipmentDetails cameraDetails = equipmentDetails("Camera", Category.CAMERA);
+        EquipmentDetails lensDetails = equipmentDetails("Lens", Category.LENS);
+        catalogInteractor.addEquipment(cameraDetails);
+        Equipment lens = catalogInteractor.addEquipment(lensDetails);
 
         assertThat(catalogInteractor.getEquipment(lens.id())).contains(lens);
     }
 
     @Test
     void searchesEquipmentWithFilter() {
-        Equipment camera = equipment("Camera", Category.CAMERA);
-        Equipment lens = equipment("Lens", Category.LENS);
-        catalogInteractor.addEquipment(camera);
-        catalogInteractor.addEquipment(lens);
+        EquipmentDetails cameraDetails = equipmentDetails("Camera", Category.CAMERA);
+        EquipmentDetails lensDetails = equipmentDetails("Lens", Category.LENS);
+        Equipment camera = catalogInteractor.addEquipment(cameraDetails);
+        Equipment lens = catalogInteractor.addEquipment(lensDetails);
 
         assertThat(catalogInteractor.searchEquipment(emptyFilter()))
             .containsExactlyInAnyOrder(camera, lens);
@@ -66,53 +67,72 @@ class CatalogInteractorTest {
 
     @Test
     void addsUnitForExistingEquipment() {
-        Equipment camera = equipment("Camera", Category.CAMERA);
-        catalogInteractor.addEquipment(camera);
-        EquipmentUnit unit = unit(camera.id(), "CAM-001", Condition.NEW);
+        EquipmentDetails details = equipmentDetails("Camera", Category.CAMERA);
 
-        catalogInteractor.addUnit(unit);
+        Equipment camera = catalogInteractor.addEquipment(details);
+
+        EquipmentUnit unit = catalogInteractor.addUnit(
+            camera.id(),
+            new UnitCode("CAM-001"),
+            Condition.NEW);
 
         assertThat(catalogInteractor.getUnits(camera.id())).containsExactly(unit);
     }
 
     @Test
     void rejectsUnitForUnknownEquipment() {
-        EquipmentUnit unit = unit(new EquipmentId(UUID.randomUUID()), "CAM-001", Condition.NEW);
+        EquipmentId equipmentId = new EquipmentId(UUID.randomUUID());
+        UnitCode unitCode = new UnitCode("CAM-001");
 
-        assertThatThrownBy(() -> catalogInteractor.addUnit(unit))
-            .isInstanceOf(EquipmentNotFoundException.class);
-        assertThat(unitRepository.existsByUnitCode(unit.unitCode())).isFalse();
+        assertThatThrownBy(() -> catalogInteractor.addUnit(
+            equipmentId,
+            unitCode,
+            Condition.NEW)
+        ).isInstanceOf(EquipmentNotFoundException.class);
+        assertThat(unitRepository.existsByUnitCode(unitCode)).isFalse();
     }
 
     @Test
     void rejectsDuplicateUnitCode() {
-        Equipment camera = equipment("Camera", Category.CAMERA);
-        Equipment lens = equipment("Lens", Category.LENS);
-        catalogInteractor.addEquipment(camera);
-        catalogInteractor.addEquipment(lens);
+        EquipmentDetails cameraDetails = equipmentDetails("Camera", Category.CAMERA);
+        EquipmentDetails lensDetails = equipmentDetails("Lens", Category.LENS);
+        Equipment camera = catalogInteractor.addEquipment(cameraDetails);
+        Equipment lens = catalogInteractor.addEquipment(lensDetails);
+        UnitCode duplicateCode = new UnitCode("CAM-001");
 
-        EquipmentUnit first = unit(camera.id(), "CAM-001", Condition.NEW);
-        EquipmentUnit duplicate = unit(lens.id(), "CAM-001", Condition.GOOD);
-        catalogInteractor.addUnit(first);
+        catalogInteractor.addUnit(
+            camera.id(),
+            duplicateCode,
+            Condition.NEW);
 
-        assertThatThrownBy(() -> catalogInteractor.addUnit(duplicate))
-            .isInstanceOf(UnitCodeAlreadyExistsException.class);
-        assertThat(catalogInteractor.getUnits(lens.id())).isEmpty();
+        EquipmentId lensId = lens.id();
+        assertThatThrownBy(() -> catalogInteractor.addUnit(
+            lensId,
+            duplicateCode,
+            Condition.GOOD)
+        ).isInstanceOf(UnitCodeAlreadyExistsException.class);
+        assertThat(catalogInteractor.getUnits(lensId)).isEmpty();
     }
 
     @Test
     void listsOnlyUnitsForRequestedEquipment() {
-        Equipment camera = equipment("Camera", Category.CAMERA);
-        Equipment lens = equipment("Lens", Category.LENS);
-        catalogInteractor.addEquipment(camera);
-        catalogInteractor.addEquipment(lens);
+        EquipmentDetails cameraDetails = equipmentDetails("Camera", Category.CAMERA);
+        EquipmentDetails lensDetails = equipmentDetails("Lens", Category.LENS);
+        Equipment camera = catalogInteractor.addEquipment(cameraDetails);
+        Equipment lens = catalogInteractor.addEquipment(lensDetails);
 
-        EquipmentUnit cam1 = unit(camera.id(), "CAM-001", Condition.NEW);
-        EquipmentUnit cam2 = unit(camera.id(), "CAM-002", Condition.GOOD);
-        EquipmentUnit lens1 = unit(lens.id(), "LENS-001", Condition.FAIR);
-        catalogInteractor.addUnit(cam1);
-        catalogInteractor.addUnit(cam2);
-        catalogInteractor.addUnit(lens1);
+        EquipmentUnit cam1 = catalogInteractor.addUnit(
+            camera.id(),
+            new UnitCode("CAM-001"),
+            Condition.NEW);
+        EquipmentUnit cam2 = catalogInteractor.addUnit(
+            camera.id(),
+            new UnitCode("CAM-002"),
+            Condition.GOOD);
+        EquipmentUnit lens1 = catalogInteractor.addUnit(
+            lens.id(),
+            new UnitCode("LENS-001"),
+            Condition.FAIR);
 
         assertThat(catalogInteractor.getUnits(camera.id())).containsExactlyInAnyOrder(cam1, cam2);
         assertThat(catalogInteractor.getUnits(lens.id())).containsExactly(lens1);
@@ -126,10 +146,8 @@ class CatalogInteractorTest {
             .isInstanceOf(EquipmentNotFoundException.class);
     }
 
-    private static Equipment equipment(final String name, final Category category) {
-        return new Equipment(
-            new EquipmentId(UUID.randomUUID()),
-            name,
+    private static EquipmentDetails equipmentDetails(final String name, final Category category) {
+        return new EquipmentDetails(name,
             "desc",
             category,
             EquipmentTestFixtures.PHOTOS,
@@ -138,9 +156,5 @@ class CatalogInteractorTest {
             EquipmentTestFixtures.PRICING,
             "notes"
         );
-    }
-
-    private static EquipmentUnit unit(final EquipmentId modelId, final String code, final Condition condition) {
-        return new EquipmentUnit(new EquipmentUnitId(UUID.randomUUID()), modelId, new UnitCode(code), condition);
     }
 }

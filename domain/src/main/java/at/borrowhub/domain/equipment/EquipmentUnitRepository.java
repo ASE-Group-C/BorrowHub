@@ -12,5 +12,5 @@ public interface EquipmentUnitRepository {
 
     List<EquipmentUnit> findByModelId(EquipmentId modelId);
 
-    void add(EquipmentUnit unit);
+    EquipmentUnit add(EquipmentUnit unit);
 }

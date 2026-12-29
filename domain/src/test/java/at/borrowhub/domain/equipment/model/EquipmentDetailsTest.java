@@ -8,7 +8,6 @@ import java.util.List;
 import java.util.Map;
 
 import static at.borrowhub.domain.equipment.EquipmentTestFixtures.ACCESSORIES;
-import static at.borrowhub.domain.equipment.EquipmentTestFixtures.ID;
 import static at.borrowhub.domain.equipment.EquipmentTestFixtures.NAME;
 import static at.borrowhub.domain.equipment.EquipmentTestFixtures.PHOTOS;
 import static at.borrowhub.domain.equipment.EquipmentTestFixtures.PRICING;
@@ -16,24 +15,24 @@ import static at.borrowhub.domain.equipment.EquipmentTestFixtures.SPECS;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-class EquipmentTest {
+class EquipmentDetailsTest {
 
     @Test
     void rejectsBlankName() {
-        assertThatThrownBy(() -> new Equipment(
-            ID, "   ", "desc", Category.CAMERA, PHOTOS, SPECS, ACCESSORIES, PRICING, "notes"))
+        assertThatThrownBy(() -> new EquipmentDetails(
+            "   ", "desc", Category.CAMERA, PHOTOS, SPECS, ACCESSORIES, PRICING, "notes"))
             .isInstanceOf(IllegalArgumentException.class);
     }
 
     @Test
     void allowsEmptyCollectionsAndInstructions() {
-        Equipment equipment = new Equipment(
-            ID, NAME, "desc", Category.CAMERA, List.of(), Map.of(), List.of(), PRICING, "");
+        EquipmentDetails details = new EquipmentDetails(
+            NAME, "desc", Category.CAMERA, List.of(), Map.of(), List.of(), PRICING, "");
 
-        assertThat(equipment.photos()).isEmpty();
-        assertThat(equipment.specifications()).isEmpty();
-        assertThat(equipment.includedAccessories()).isEmpty();
-        assertThat(equipment.lendingInstructions()).isEmpty();
+        assertThat(details.photos()).isEmpty();
+        assertThat(details.specifications()).isEmpty();
+        assertThat(details.includedAccessories()).isEmpty();
+        assertThat(details.lendingInstructions()).isEmpty();
     }
 
     @Test
@@ -42,20 +41,20 @@ class EquipmentTest {
         Map<String, String> specs = new HashMap<>(SPECS);
         List<String> accessories = new ArrayList<>(ACCESSORIES);
 
-        Equipment equipment = new Equipment(
-            ID, NAME, "desc", Category.CAMERA, photos, specs, accessories, PRICING, "");
+        EquipmentDetails details = new EquipmentDetails(
+            NAME, "desc", Category.CAMERA, photos, specs, accessories, PRICING, "");
 
         photos.add(new PhotoReference("photo2.jpg"));
         specs.put("fps", "60");
         accessories.add("strap");
 
-        assertThat(equipment.photos()).containsExactly(new PhotoReference("photo1.jpg"));
-        assertThat(equipment.specifications()).containsExactly(Map.entry("res", "4k"));
-        assertThat(equipment.includedAccessories()).containsExactly("battery");
+        assertThat(details.photos()).containsExactly(new PhotoReference("photo1.jpg"));
+        assertThat(details.specifications()).containsExactly(Map.entry("res", "4k"));
+        assertThat(details.includedAccessories()).containsExactly("battery");
 
-        List<PhotoReference> storedPhotos = equipment.photos();
-        Map<String, String> storedSpecs = equipment.specifications();
-        List<String> storedAccessories = equipment.includedAccessories();
+        List<PhotoReference> storedPhotos = details.photos();
+        Map<String, String> storedSpecs = details.specifications();
+        List<String> storedAccessories = details.includedAccessories();
 
         PhotoReference newPhoto = new PhotoReference("photo3.jpg");
         assertThatThrownBy(() -> storedPhotos.add(newPhoto)).isInstanceOf(UnsupportedOperationException.class);

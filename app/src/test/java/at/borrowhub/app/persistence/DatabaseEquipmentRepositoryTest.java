@@ -4,6 +4,7 @@ import at.borrowhub.domain.equipment.CatalogFilter;
 import at.borrowhub.domain.equipment.EquipmentRepository;
 import at.borrowhub.domain.equipment.model.Category;
 import at.borrowhub.domain.equipment.model.Equipment;
+import at.borrowhub.domain.equipment.model.EquipmentDetails;
 import at.borrowhub.domain.equipment.model.EquipmentId;
 import at.borrowhub.domain.equipment.model.PhotoReference;
 import at.borrowhub.domain.equipment.model.Pricing;
@@ -130,14 +131,16 @@ class DatabaseEquipmentRepositoryTest {
                                        final Map<String, String> specs) {
         return new Equipment(
             new EquipmentId(UUID.randomUUID()),
-            name,
-            description,
-            category,
-            List.of(new PhotoReference("photo1.jpg")),
-            specs,
-            List.of("battery"),
-            PRICING,
-            "notes"
+            new EquipmentDetails(
+                name,
+                description,
+                category,
+                List.of(new PhotoReference("photo1.jpg")),
+                specs,
+                List.of("battery"),
+                PRICING,
+                "notes"
+            )
         );
     }
 }

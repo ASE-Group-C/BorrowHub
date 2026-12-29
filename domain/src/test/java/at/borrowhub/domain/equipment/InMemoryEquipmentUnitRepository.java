@@ -24,7 +24,8 @@ public class InMemoryEquipmentUnitRepository implements EquipmentUnitRepository 
     }
 
     @Override
-    public void add(EquipmentUnit unit) {
+    public EquipmentUnit add(EquipmentUnit unit) {
         units.add(unit);
+        return unit;
     }
 }

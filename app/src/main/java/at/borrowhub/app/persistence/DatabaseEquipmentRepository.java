@@ -78,7 +78,8 @@ class DatabaseEquipmentRepository implements EquipmentRepository {
     }
 
     @Override
-    public void add(Equipment equipment) {
-        equipmentJpaRepository.saveAndFlush(EquipmentEntity.from(equipment));
+    public Equipment add(Equipment equipment) {
+        EquipmentEntity saved = equipmentJpaRepository.saveAndFlush(EquipmentEntity.from(equipment));
+        return EquipmentEntity.toEquipment(saved);
     }
 }

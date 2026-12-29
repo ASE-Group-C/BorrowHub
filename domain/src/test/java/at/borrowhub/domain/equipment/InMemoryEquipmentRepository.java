@@ -55,7 +55,8 @@ public class InMemoryEquipmentRepository implements EquipmentRepository {
     }
 
     @Override
-    public void add(Equipment equipment) {
+    public Equipment add(Equipment equipment) {
         equipments.add(equipment);
+        return equipment;
     }
 }
