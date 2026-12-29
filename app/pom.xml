@@ -184,6 +184,11 @@
             <artifactId>assertj-core</artifactId>
             <scope>test</scope>
         </dependency>
+        <dependency>
+            <groupId>tools.jackson.core</groupId>
+            <artifactId>jackson-databind</artifactId>
+            <scope>compile</scope>
+        </dependency>
 
     </dependencies>
 
@@ -277,6 +282,9 @@
                     <ignoredNonTestScopedDependencies>
                         <ignoredNonTestScopedDependency>
                             org.springframework:spring-beans
+                        </ignoredNonTestScopedDependency>
+                        <ignoredNonTestScopedDependency>
+                            tools.jackson.core:jackson-databind
                         </ignoredNonTestScopedDependency>
                     </ignoredNonTestScopedDependencies>
                 </configuration>
