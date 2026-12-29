@@ -24,7 +24,6 @@ public record Equipment(
         requireNonNull(description, "description must not be null");
         requireNonNull(category, "category must not be null");
         requireNonNull(pricing, "pricing must not be null");
-        requireNonNull(lendingInstructions, "lendingInstructions must not be null");
         photos = List.copyOf(photos);
         specifications = Map.copyOf(specifications);
         includedAccessories = List.copyOf(includedAccessories);

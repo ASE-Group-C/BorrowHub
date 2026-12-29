@@ -46,10 +46,4 @@ public class CatalogInteractor {
     public List<Equipment> searchEquipment(final CatalogFilter filter) {
         return equipmentRepository.findAll(filter);
     }
-
-    public static class EquipmentNotFoundException extends RuntimeException {
-    }
-
-    public static class UnitCodeAlreadyExistsException extends RuntimeException {
-    }
 }

@@ -1,7 +1,5 @@
 package at.borrowhub.domain.equipment;
 
-import at.borrowhub.domain.equipment.CatalogInteractor.EquipmentNotFoundException;
-import at.borrowhub.domain.equipment.CatalogInteractor.UnitCodeAlreadyExistsException;
 import at.borrowhub.domain.equipment.model.Category;
 import at.borrowhub.domain.equipment.model.Condition;
 import at.borrowhub.domain.equipment.model.Equipment;
